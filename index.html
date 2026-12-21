@@ -255,7 +255,7 @@ body:has(dialog[open]){overflow:hidden}
 #detail :is(.frame,.clipframe,.chapter h2,.fact,.result,.lookpage,blockquote){opacity:0;translate:0 50px;rotate:-3deg;transition:opacity .48s,translate .78s cubic-bezier(.15,.77,.25,1),rotate .86s cubic-bezier(.2,.86,.35,1.22)}
 #detail .gallery>:nth-child(2n){rotate:4deg;transition-delay:.08s}
 #detail .gallery>:nth-child(3n){transition-delay:.13s}
-#detail :is(.frame,.clipframe,.chapter h2,.fact,.result,.lookpage,blockquote).seen{opacity:1;translate:0 0;rotate:0deg}
+#detail :is(.frame,.clipframe,.chapter h2,.fact,.result,.lookpage,blockquote).seen{opacity:1;translate:none;rotate:none}
 #detail .opening{animation:land .65s cubic-bezier(.2,.88,.3,1) backwards;--spin:-2deg}
 }
 @media(min-width:761px) and (max-width:1000px){
@@ -637,7 +637,8 @@ html.caseOpen,html.caseOpen body{overflow:hidden;overscroll-behavior:none}
 #detail.caseModal{position:fixed;inset:0;width:100%;max-width:none;margin:0;height:100dvh;z-index:75;isolation:isolate;padding:0;overflow:hidden;--push:0}
 .scrim{position:absolute;inset:0;background:#473d33cb;backdrop-filter:blur(12px)}
 .caseCover{position:absolute;inset:0 0 auto;overflow:hidden;transform-origin:0 0;height:calc(55% + 45% * var(--push));background:#dfd6c5;display:grid;place-items:center}
-.caseCover>*{width:100%;height:100%;position:absolute;object-fit:cover;transform:scale(calc(1 + .24 * var(--push)));transform-origin:50% 22%}
+.caseCover>*{width:100%;height:100%;position:absolute;object-fit:cover;transform-origin:50% 22%}
+.caseModal.isPushing .caseCover>*{transform:scale(calc(1 + .24 * var(--push)))}
 .caseCover.wh img{object-position:50% 39%}
 .caseCover.ro{background:#1e343c}
 .caseCover.ro video{object-fit:cover;object-position:center 42%;background:#ede6d7}
@@ -649,15 +650,25 @@ html.caseOpen,html.caseOpen body{overflow:hidden;overscroll-behavior:none}
 .caseCover.sn{background:linear-gradient(151deg,#f0ede8d4,#dfd7e3d9),url(design/111aa791505d8240.webp) center/cover}
 .caseCover.sn img{object-fit:contain;scale:1.23;filter:drop-shadow(0 5px 12px #38344221)}
 .caseModal.coverOnly .caseCover{touch-action:pan-x pinch-zoom;height:100%;cursor:zoom-out;transition:height .45s cubic-bezier(.2,.75,.25,1)}
-.coverOnly .caseCover>*{transform:none;object-fit:contain}
+.caseModal.coverOnly .caseCover>*{transform:none;object-fit:contain}
 .caseModal.coverOnly .caseCover.sn img{scale:1}
 .coverOnly .caseCover.wh,.coverOnly .caseCover.ro{background:#29251f}
 .caseModal.coverOnly .caseRoll{transform:translateY(105%);pointer-events:none}
 .caseModal.coverOnly .campus img{height:min(78%,54vw)}
 .caseModal.coverOnly .caseCover.ro video{object-fit:contain}
-.caseRoll{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#9486746b transparent;outline:none;transition:transform .42s cubic-bezier(.18,.8,.25,1);overflow-anchor:none}
+.caseRoll{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;scrollbar-gutter:auto;outline:none;transition:transform .42s cubic-bezier(.18,.8,.25,1);overflow-anchor:none}
+/* Keep the paper flush with the cover even with always-visible system scrollbars. */
+.caseRoll::-webkit-scrollbar{display:none;width:0;height:0}
+.caseRail{position:absolute;inset:0 0 0 auto;width:14px;touch-action:none;user-select:none;z-index:2}
+.caseThumb{position:absolute;top:0;left:0;width:100%;cursor:grab}
+.caseThumb:before{content:'';display:block;margin:0 auto;width:6px;height:100%;border-radius:8px;background:#806d586e}
+.caseRail:hover .caseThumb:before,.caseRail:active .caseThumb:before{background:#75614ec4;width:8px}
+.caseRail:active .caseThumb{cursor:grabbing}
+.coverOnly .caseRail{display:none}
+@media(pointer:coarse){.caseRail{display:none}}
+@media(forced-colors:active){.caseThumb:before{background:CanvasText}}
 .photoSpace{height:49dvh;cursor:grab}
-.casePage{position:relative;min-height:100%;box-shadow:0 -5px 24px #21150736;border-radius:26px 26px 0 0;--stock:1;isolation:isolate;padding-bottom:5vh}
+.casePage{position:relative;min-height:100%;overflow-x:clip;box-shadow:0 -5px 24px #21150736;border-radius:26px 26px 0 0;--stock:1;isolation:isolate;padding-bottom:5vh}
 .casePage:before{content:'';position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle,#e4ded5 1px,transparent 1.5px) 0 0/42px 42px,#fdfbf7;opacity:var(--stock);z-index:-1}
 .caseInner{width:min(86vw,1100px);margin:auto;overflow:visible}
 .caseModal .opening{margin:0 0 48px;animation:none!important;cursor:grab}
@@ -683,7 +694,7 @@ html.caseOpen,html.caseOpen body{overflow:hidden;overscroll-behavior:none}
  .caseModal .opening>p{font-size:18px}
  .caseModal .opening>span{font-size:18px;display:block;line-height:1.18}
  .caseModal .opening dl{margin-top:20px}
- .caseRoll{scrollbar-width:none}
+ .caseRail{display:none}
  .casePage{border-radius:19px 19px 0 0}
  .casePage:before{background-size:31px 31px,auto}
  .caseCover.sn img{scale:1.16}
@@ -1662,7 +1673,7 @@ function photo(k,alt=''){
 function mediaURL(k){return offline(k+'.mp4')}
 function artwork(k){return offline(k+'.webp')}
 function coverFilm(){
- return '<video class="previewFilm" autoplay muted playsinline loop preload="metadata" poster="'+artwork('ro23-s')+'" aria-label="RoboticsCareer.org prototype" src="'+mediaURL('ro1')+'"></video>'
+ return '<video class="previewFilm" autoplay muted playsinline loop preload="metadata" poster="'+artwork('ro23')+'" aria-label="RoboticsCareer.org prototype" src="'+mediaURL('ro1')+'"></video>'
 }
 const themes=[
  ['UX research','Career mapping','Dashboard'],
@@ -1768,7 +1779,7 @@ function bookChanges(area){
 
 
 const inserts=[
- '<div class="printed">'+coverFilm()+'</div><div class="proof">'+photo('ro16-s','Workshop notes')+'</div><div class="extra">'+photo('ro32-s','MHCI team')+'</div>',
+ '<div class="printed">'+coverFilm()+'</div><div class="proof">'+photo('ro16','Workshop notes')+'</div><div class="extra">'+photo('ro32','MHCI team')+'</div>',
  '<div class="devices">'+photo('map','Campus map')+photo('badge','Badge collection')+photo('quest','Quests')+'</div>',
  '<div class="screens">'+photo('hm28','SnapGuard reporting flow')+'</div>'
 ]
@@ -1885,7 +1896,9 @@ onScroll()
 // Print the original project notes in chapters, keeping source wording and sequence.
 const attr=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;')
 function picture(id,alt,caption='',size='92vw'){
- const [w,h]=sizes[id],small=sizes[id+'-s']
+ const [w,h]=sizes[id]
+ // Reserve responsive previews for About. Project photos and boards use the full asset.
+ const small=id.startsWith('ab')?sizes[id+'-s']:null
  if(snapKeys.has(id))return '<figure class="frame snapPlate"><button class="pic" data-photo="'+id+'" aria-label="Enlarge '+attr(alt)+'"><img loading="lazy" decoding="async" width="'+w+'" height="'+h+'" alt="'+attr(alt)+'" src="'+snapURL(id)+'"></button>'+(caption?'<figcaption>'+caption+'</figcaption>':'')+'</figure>'
  return '<figure class="frame"><button class="pic" data-photo="'+id+'" aria-label="Enlarge '+attr(alt)+'"><img loading="lazy" decoding="async" width="'+w+'" height="'+h+'" alt="'+attr(alt)+'" src="'+offline(id+'.webp')+'" '+(small?'srcset="'+offline(id+'-s.webp')+' '+small[0]+'w, '+offline(id+'.webp')+' '+w+'w" sizes="(max-width:760px) 94vw,'+size+'"':'')+'></button>'+(caption?'<figcaption>'+caption+'</figcaption>':'')+'</figure>'
 }
@@ -1986,7 +1999,7 @@ function setZoom(on){
 $('zoom').onclick=()=>setZoom(!$('large').classList.contains('full'))
 $('large').onclick=e=>{
  const img=$('large'),pan=$('pan')
- if(img.classList.contains('full')||!viewer.classList.contains('snapPreview'))return $('zoom').click()
+ if(img.classList.contains('full')||!img.naturalWidth)return $('zoom').click()
  const box=img.getBoundingClientRect()
  const scale=Math.min(box.width/img.naturalWidth,box.height/img.naturalHeight)
  const x=clamp(.5+(e.clientX-box.left-box.width/2)/(img.naturalWidth*scale))
@@ -2042,15 +2055,52 @@ function revealElements(){
 function pullSheet(roll,space,cover,grab,zoom){
  const sheet=roll.querySelector('.casePage'),film=cover.querySelector('video')
  let drag=null,last=-1,peek=false,cancelClick=false,scheduled=false
+ // The overlay follows the native scrolling element without taking up layout width.
+ const rail=document.createElement('div'),thumb=document.createElement('div')
+ rail.className='caseRail'
+ rail.setAttribute('aria-hidden','true')
+ thumb.className='caseThumb'
+ rail.append(thumb)
+ roll.after(rail)
+ let travel=0,limit=0,offset=0
+ function measureRail(){
+  const h=roll.clientHeight,content=roll.scrollHeight
+  const length=Math.min(h,Math.max(32,Math.round(h*h/Math.max(1,content))))
+  limit=Math.max(0,content-h)
+  travel=h-length
+  rail.hidden=!limit
+  thumb.style.height=length+'px'
+  draw()
+ }
+ function seek(e){
+  if(!rail.hasPointerCapture(e.pointerId)||!travel)return
+  roll.scrollTop=limit*clamp((e.clientY-rail.getBoundingClientRect().top-offset)/travel)
+ }
+ rail.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!e.isPrimary||!travel)return
+  e.preventDefault()
+  const box=thumb.getBoundingClientRect()
+  offset=e.target===thumb?e.clientY-box.top:box.height/2
+  rail.setPointerCapture(e.pointerId)
+  seek(e)
+ })
+ rail.addEventListener('pointermove',seek)
+ rail.addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.metaKey||!e.deltaY)return
+  e.preventDefault()
+  roll.scrollTop+=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?roll.clientHeight:1)
+ },{passive:false})
  const span=()=>Math.max(1,space.offsetHeight)
  function paint(){
   scheduled=false
   if(!roll.isConnected)return
-  const ratio=clamp(roll.scrollTop/span())
+  const top=roll.scrollTop,ratio=clamp(top/span())
+  if(limit)thumb.style.transform='translateY('+Math.round(travel*clamp(top/limit))+'px)'
   if(ratio===last)return
   last=ratio
   // The cover reaches the viewport edges a little before the page settles.
   const fraction=calm.matches?0:ease(clamp(ratio/.79))
+  detail.classList.toggle('isPushing',fraction>0)
   detail.style.setProperty('--push',fraction)
   sheet.style.setProperty('--stock',1-(calm.matches?0:.12*Math.sin(ratio*Math.PI)))
   zoom.hidden=ratio>.6
@@ -2140,8 +2190,11 @@ function pullSheet(roll,space,cover,grab,zoom){
  roll.addEventListener('pointerup',release)
  roll.addEventListener('pointercancel',release)
  roll.addEventListener('lostpointercapture',release)
- const sizeWatch=new ResizeObserver(draw)
+ const sizeWatch=new ResizeObserver(measureRail)
+ sizeWatch.observe(roll)
+ sizeWatch.observe(sheet)
  sizeWatch.observe(space)
+ measureRail()
  paint()
  return {roll,togglePhoto,disconnect(){gestures.abort();sizeWatch.disconnect()},get zoomed(){return peek}}
 }
