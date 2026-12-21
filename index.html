@@ -636,7 +636,7 @@ footer img.stamp{width:12%;top:5%;right:3%}
 html.caseOpen,html.caseOpen body{overflow:hidden;overscroll-behavior:none}
 #detail.caseModal{position:fixed;inset:0;width:100%;max-width:none;margin:0;height:100dvh;z-index:75;isolation:isolate;padding:0;overflow:hidden;--push:0}
 .scrim{position:absolute;inset:0;background:#473d33cb;backdrop-filter:blur(12px)}
-.caseCover{position:absolute;inset:0 0 auto;overflow:hidden;transform-origin:0 0;height:calc(55% + 45% * var(--push));background:#dfd6c5;display:grid;place-items:center}
+.caseCover{position:absolute;z-index:0;inset:0 0 auto;overflow:hidden;transform-origin:0 0;height:calc(55% + 45% * var(--push));background:#dfd6c5;display:grid;place-items:center}
 .caseCover>*{width:100%;height:100%;position:absolute;object-fit:cover;transform-origin:50% 22%}
 .caseModal.isPushing .caseCover>*{transform:scale(calc(1 + .24 * var(--push)))}
 .caseCover.wh img{object-position:50% 39%}
@@ -656,7 +656,7 @@ html.caseOpen,html.caseOpen body{overflow:hidden;overscroll-behavior:none}
 .caseModal.coverOnly .caseRoll{transform:translateY(105%);pointer-events:none}
 .caseModal.coverOnly .campus img{height:min(78%,54vw)}
 .caseModal.coverOnly .caseCover.ro video{object-fit:contain}
-.caseRoll{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;scrollbar-gutter:auto;outline:none;transition:transform .42s cubic-bezier(.18,.8,.25,1);overflow-anchor:none}
+.caseRoll{position:absolute;z-index:1;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;scrollbar-gutter:auto;outline:none;transition:transform .42s cubic-bezier(.18,.8,.25,1);overflow-anchor:none}
 /* Keep the paper flush with the cover even with always-visible system scrollbars. */
 .caseRoll::-webkit-scrollbar{display:none;width:0;height:0}
 .caseRail{position:absolute;inset:0 0 0 auto;width:14px;touch-action:none;user-select:none;z-index:2}
